@@ -46,8 +46,6 @@ $siteLogo = setting('site_logo', '');
             </nav>
         </div>
 
-        <div class="footer-mark" aria-hidden="true">SOUND</div>
-
         <div class="footer-bottom">
             <p>&copy; <?= date('Y') ?> <?= e($siteName) ?> Entertainment. All rights reserved.</p>
             <p class="footer-bottom__note"><?= e(setting('footer_note', 'Independent music and film, curated in one place.')) ?></p>
