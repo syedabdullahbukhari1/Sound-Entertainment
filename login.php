@@ -48,11 +48,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $pageTitle = 'Log in — SOUND';
 $pageDescription = 'Log in to your SOUND account.';
-$activePage = '';
-$headerSolid = true;
 $bodyClass = 'auth-page';
 
-include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/auth-header.php';
 ?>
 <section class="auth-section">
     <div class="container sound-container">
@@ -68,6 +66,10 @@ include __DIR__ . '/includes/header.php';
             </aside>
 
             <div class="auth-panel">
+                <a class="brand auth-brand" href="<?= url('index.php') ?>" aria-label="SOUND — Home">
+                    <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span class="brand__word">SOUND</span>
+                </a>
                 <p class="eyebrow">Welcome back</p>
                 <h1 class="auth-title">Log in to SOUND.</h1>
                 <p class="auth-lead">Pick up where you left off. Enter the email and password linked to your account.</p>
@@ -111,4 +113,4 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/auth-footer.php'; ?>

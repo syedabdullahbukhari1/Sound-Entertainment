@@ -153,7 +153,10 @@
 /* --------------------------------------------------------------------------
    Auth pages
    -------------------------------------------------------------------------- */
-.auth-section { padding: calc(var(--header-h) + 46px) 0 88px; background: var(--bg); }
+/* Login and register use includes/auth-header.php + auth-footer.php: no site nav or footer. */
+.auth-page .flash-stack { top: 24px; }
+.auth-section { display: flex; align-items: center; min-height: 100vh; min-height: 100svh; padding: clamp(26px, 4.5vh, 54px) 0; background: var(--bg); }
+.auth-brand { margin-bottom: clamp(28px, 4.2vh, 44px); }
 .auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 470px); align-items: stretch; gap: clamp(28px, 5vw, 64px); }
 .auth-visual { position: relative; min-height: 640px; overflow: hidden; border: 1px solid var(--border-soft); background: var(--bg-2); }
 .auth-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: brightness(.72); }
@@ -174,7 +177,7 @@
 .auth-note { display: flex; gap: 9px; margin: 24px 0 0; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11.5px; line-height: 1.65; }
 .auth-note i { flex: none; margin-top: 2px; font-size: 13px; color: var(--accent); }
 @media (max-width: 991.98px) {
-    .auth-section { padding: calc(var(--header-h) + 28px) 0 66px; }
+    .auth-section { padding: 22px 0 46px; }
     .auth-layout { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; gap: 30px; }
     .auth-visual { min-height: 240px; }
     .auth-visual__content { right: 24px; bottom: 22px; left: 24px; }
@@ -184,6 +187,7 @@
 }
 @media (max-width: 575.98px) {
     .auth-form .form-row { grid-template-columns: 1fr; gap: 0; }
+    .auth-brand { margin-bottom: 24px; }
     .auth-visual { min-height: 210px; }
     .auth-visual__copy { display: none; }
 }

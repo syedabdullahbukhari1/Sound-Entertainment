@@ -73,11 +73,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
 $pageTitle = 'Create an account — SOUND';
 $pageDescription = 'Create your free SOUND account and keep the catalogue close.';
-$activePage = '';
-$headerSolid = true;
 $bodyClass = 'auth-page';
 
-include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/auth-header.php';
 ?>
 <section class="auth-section">
     <div class="container sound-container">
@@ -93,6 +91,10 @@ include __DIR__ . '/includes/header.php';
             </aside>
 
             <div class="auth-panel">
+                <a class="brand auth-brand" href="<?= url('index.php') ?>" aria-label="SOUND — Home">
+                    <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span class="brand__word">SOUND</span>
+                </a>
                 <p class="eyebrow">Join SOUND</p>
                 <h1 class="auth-title">Create your account.</h1>
                 <p class="auth-lead">It takes less than a minute. All you need is a name, an email and a password.</p>
@@ -155,4 +157,4 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/auth-footer.php'; ?>

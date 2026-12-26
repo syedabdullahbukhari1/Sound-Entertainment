@@ -61,7 +61,8 @@ You can also create a new account from the **Register** page. New passwords are 
 | `video.php?slug=` | Film detail with a playable preview modal |
 | `browse.php?type=genres\|languages\|years` | Browse by category with value filters |
 | `search.php?q=` | Grouped full search results |
-| `login.php`, `register.php`, `logout.php` | Account flow |
+| `login.php`, `register.php` | Account forms in a focused layout with no site navigation or footer |
+| `logout.php` | Ends the session and returns home |
 | `about.php`, `contact.php`, `privacy.php`, `terms.php` | Brand, contact and legal pages |
 | `404.php` | Friendly not-found page |
 | `api/search.php?q=` | JSON endpoint for the live search overlay |
@@ -94,6 +95,8 @@ Entertainment Website/
 │   ├── functions.php         Escaping, URLs, DB selects, reusable render helpers
 │   ├── header.php            <head>, navbar, search overlay, mobile menu
 │   ├── footer.php            Footer, player dock, video modal, scripts
+│   ├── auth-header.php       Minimal shell for login/register (styles + flash, no nav)
+│   ├── auth-footer.php       Closes the minimal auth shell
 │   └── db-error.php          Friendly setup page when MySQL is offline
 ├── database/
 │   └── sound_db.sql          Schema + sample catalogue + demo account
