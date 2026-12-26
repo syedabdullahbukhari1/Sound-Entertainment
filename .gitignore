@@ -1,0 +1,14 @@
+# Local tooling and editor files
+.freebuff/
+.vscode/
+.idea/
+*.swp
+
+# Python cache from optional helper scripts
+__pycache__/
+*.pyc
+
+# Local logs and operating-system files
+*.log
+Thumbs.db
+.DS_Store

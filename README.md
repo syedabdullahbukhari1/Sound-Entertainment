@@ -1,0 +1,188 @@
+# SOUND — Premium Entertainment Website
+
+SOUND is a dark, cinematic entertainment platform for music and film. It is built with **HTML5, CSS3, JavaScript, Bootstrap 5, PHP 8 and MySQL**, and it was designed as a complete eProject: database-driven catalogue, working audio and video previews, live search, accounts and a contact inbox.
+
+The visual identity is intentionally monochrome and editorial: Instrument Serif headlines, Manrope interface text, generous spacing, square edges and carefully art-directed black-and-white imagery.
+
+---
+
+## 1. Quick start (XAMPP)
+
+1. Place the project folder in `C:\xampp\htdocs\Entertainment Website` (it is already there if you are reading this from the workspace).
+2. Open **XAMPP Control Panel** and start **Apache** and **MySQL**.
+3. Import the database:
+   - **phpMyAdmin:** go to `http://localhost/phpmyadmin`, choose **Import**, select `database/sound_db.sql` and click **Import**.
+   - **Command line:** `C:\xampp\mysql\bin\mysql.exe -u root < database/sound_db.sql`
+4. Check `config/config.php`. The defaults are `127.0.0.1`, user `root`, empty password and database `sound_db`.
+5. Open `http://localhost/Entertainment%20Website/`.
+
+If the database is not running, SOUND shows a styled setup page instead of a PHP error.
+
+### Run without Apache (optional)
+
+From the project folder, with MySQL already running:
+
+```bash
+php -S 127.0.0.1:8000
+```
+
+Then open `http://127.0.0.1:8000/`. The base path is detected automatically, so the same code works under Apache in a subfolder and under PHP's built-in server.
+
+### Demo account
+
+| Email | Password |
+|---|---|
+| `demo@sound.test` | `SoundDemo2026` |
+
+You can also create a new account from the **Register** page. New passwords are stored with PHP's `password_hash()`.
+
+---
+
+## 2. What is included
+
+### Homepage
+- **Hero:** full-bleed cinematic image, controlled black gradients, two-column layout, code-drawn SOUND wordmark, exact headline copy, both CTAs and a featured-release artwork card with a working play button. Height is `600–680px` on desktop and collapses cleanly on tablet and mobile.
+- **Trending Music:** horizontal scroll-snap rail with six releases, arrow controls, cover art, title, artist, year and play button.
+- **Latest Music:** the latest five tracks as an editorial list, with a `NEW` label on recently added tracks.
+- **Featured Videos:** one large cinematic lead film plus four film cards, each showing title, artist, duration and release year.
+- **Browse by Category:** Artists, Albums, Genres, Languages and Release Years, each linked to a working listing.
+- **Featured Artists:** six portraits with names, role/origin and “Explore artist” links.
+- **Footer:** SOUND branding, About Us, Contact, Privacy Policy, Terms & Conditions and copyright.
+
+### Working pages
+| Page | Purpose |
+|---|---|
+| `index.php` | Homepage |
+| `music.php` | Full music catalogue with genre, language, year and sort filters |
+| `videos.php` | Video catalogue with lead film and grid |
+| `artists.php` / `artist.php?slug=` | Roster and artist profiles (bio, releases, tracks, videos) |
+| `albums.php` / `album.php?slug=` | Album catalogue and album detail with tracklist |
+| `song.php?id=` | Track detail with play button, metadata and recommendations |
+| `video.php?slug=` | Film detail with a playable preview modal |
+| `browse.php?type=genres\|languages\|years` | Browse by category with value filters |
+| `search.php?q=` | Grouped full search results |
+| `login.php`, `register.php`, `logout.php` | Account flow |
+| `about.php`, `contact.php`, `privacy.php`, `terms.php` | Brand, contact and legal pages |
+| `404.php` | Friendly not-found page |
+| `api/search.php?q=` | JSON endpoint for the live search overlay |
+
+### Interactivity
+- **Search overlay:** opens from the header (or mobile menu), searches live with a short debounce, groups results and closes with `Esc`.
+- **Persistent preview player:** plays 13 original instrumental previews, with previous/next queue, seek bar, volume, mute and close. Button states stay in sync across the page. Queue order follows the play buttons on the current page.
+- **Video preview modal:** plays five short cinematic MP4 previews with native controls. Music pauses when a film starts.
+- **Mobile menu:** full-screen editorial navigation with focus handling, scroll lock and a search entry point.
+- **Header:** transparent over the homepage hero, solid on scroll and on inner pages.
+- **Forms:** server-side validation, CSRF tokens, password hashing, a honeypot field on contact and flash messages.
+
+---
+
+## 3. Project structure
+
+```text
+Entertainment Website/
+├── index.php                 Homepage
+├── music.php, videos.php, artists.php, albums.php
+├── artist.php, album.php, song.php, video.php, browse.php, search.php
+├── login.php, register.php, logout.php
+├── about.php, contact.php, privacy.php, terms.php, 404.php
+├── api/
+│   └── search.php            Live search JSON
+├── config/
+│   └── config.php            DB credentials, base URL detection, PDO factory
+├── includes/
+│   ├── init.php              Session, security headers, DB check
+│   ├── functions.php         Escaping, URLs, DB selects, reusable render helpers
+│   ├── header.php            <head>, navbar, search overlay, mobile menu
+│   ├── footer.php            Footer, player dock, video modal, scripts
+│   └── db-error.php          Friendly setup page when MySQL is offline
+├── database/
+│   └── sound_db.sql          Schema + sample catalogue + demo account
+├── assets/
+│   ├── css/
+│   │   ├── base.css          Tokens, typography, buttons, header, footer
+│   │   ├── components.css    Cards, track rows, forms, player, modal
+│   │   ├── home.css          Hero and homepage sections
+│   │   └── pages.css         Inner pages, auth, contact, legal
+│   ├── js/
+│   │   ├── app.js            Navigation, search, rails, reveals, forms helpers
+│   │   └── player.js         Audio preview player + video modal
+│   ├── img/                  Original artwork and film-graded portraits
+│   ├── media/audio/          13 MP3 previews (24 seconds each)
+│   ├── media/video/          5 MP4 previews (11 seconds each)
+│   └── vendor/               Bootstrap 5.3.3, Bootstrap Icons, local fonts
+├── tools/                    Optional asset generators and QA scripts (not used at runtime)
+├── .htaccess                 Basic Apache hardening, caching and error page
+├── README.md
+└── CREDITS.md
+```
+
+---
+
+## 4. Database design
+
+`sound_db` contains six InnoDB tables with foreign keys and indexes:
+
+| Table | Rows | Notes |
+|---|---|---|
+| `users` | 1 demo account | Name, unique email, password hash |
+| `artists` | 8 | Slug, role, origin, bio, image, featured flag |
+| `albums` | 8 | Artist FK, cover, year, genre, language, description |
+| `songs` | 13 | Album/artist FKs, duration, year, genre, language, trending rank, new flag, date added, audio file |
+| `videos` | 5 | Artist FK, thumbnail, MP4 preview, full duration, year, director, description |
+| `contacts` | 0 | Messages submitted through the contact form |
+
+The **NEW** badge is driven by `songs.is_new`; the latest five rows are selected by `date_added`. Category counts are calculated from the database, not hard-coded.
+
+To reset the catalogue, import `database/sound_db.sql` again.
+
+---
+
+## 5. Security and quality notes
+
+- All database access uses **PDO prepared statements** with native prepares; no user input is concatenated into SQL. Dynamic column names in `browse.php` come from a fixed allowlist.
+- All output is escaped with `e()` (`htmlspecialchars`). The search overlay builds DOM nodes with `textContent`, so API data is never injected as HTML.
+- Every state-changing form carries a CSRF token and is checked with `hash_equals()`.
+- Session cookies are `HttpOnly` and `SameSite=Lax`; the session ID is regenerated on login, registration and logout.
+- Responses send `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers.
+- Root `.htaccess` blocks downloads of `.sql`, `.md`, `.py` and similar files, and the `config/`, `includes/`, `database/` and `tools/` folders deny direct web access under Apache.
+- Product images, fonts, CSS and JS are all served locally. The site makes no third-party requests at runtime.
+- Motion respects `prefers-reduced-motion`.
+
+### Customising
+- **Database credentials:** `config/config.php`
+- **Colours, fonts, spacing:** CSS variables at the top of `assets/css/base.css`
+- **Catalogue content:** edit rows in `artists`, `albums`, `songs` and `videos`; images live in `assets/img/` and audio/video previews in `assets/media/`.
+- **Apache folder name:** if you rename the project folder, update the `ErrorDocument` path in `.htaccess` to match. PHP links adapt automatically.
+
+---
+
+## 6. Media and previews
+
+All song previews are **original instrumental pieces synthesised from scratch** with NumPy and encoded as 24-second MP3s. The five video previews are 11-second motion clips built from each film's poster still with a slow push-in, fade and the matching audio.
+
+Because previews are excerpts, the player labels them **Preview**, and the full durations shown on cards are the catalogue durations.
+
+Helper scripts live in `tools/` and are **not loaded by the website**. They are kept as a record of how the media and quality checks were made:
+
+```bash
+python tools/generate_previews.py  # rebuilds the 13 MP3 previews from the scripted compositions
+python tools/generate_videos.py    # rebuilds the 5 MP4 previews (needs the audio previews)
+python tools/build_assets.py       # rebuilds the image set from Unsplash + the generated art inputs
+python tools/linkcheck.py [base-url]  # crawls internal links and reports non-200 targets
+node tools/smoke.js                # browser QA (needs Playwright; PW_MODULE and CHROME_PATH env vars)
+```
+
+`generate_previews.py` needs NumPy, soundfile and imageio-ffmpeg. `generate_videos.py` needs imageio-ffmpeg. `build_assets.py` needs Pillow, NumPy, requests and internet access for the Unsplash photographs; it reads the five generated art pieces currently in `assets/img/` as inputs and overwrites the image files, so back up `assets/img/` before running it again.
+
+Image sources and font licences are listed in `CREDITS.md`.
+
+---
+
+## 7. Scope and known limits
+
+- SOUND is a **demonstration catalogue**: artists, albums, films and stories are fictional sample content, and previews are short excerpts. There is no full-length streaming, payment or subscription system.
+- There is no admin dashboard; catalogue changes are made in MySQL or by re-importing the SQL file. This matches the brief, which focused on the public entertainment site.
+- The contact form stores messages in the `contacts` table. It does not send email, because no mail service is configured.
+- Playback of audio and video requires a browser with MP3, H.264/AAC and Ogg-free media support (all current browsers qualify).
+
+Built as an Aptech PHP & MySQL eProject. See `CREDITS.md` for third-party licences.
