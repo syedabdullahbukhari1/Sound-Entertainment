@@ -61,7 +61,7 @@ You can also create a new account from the **Register** page. New passwords are 
 | `video.php?slug=` | Film detail with a playable preview modal |
 | `browse.php?type=genres\|languages\|years` | Browse by category with value filters |
 | `search.php?q=` | Grouped full search results |
-| `login.php`, `register.php` | Account forms in a focused layout with no site navigation or footer |
+| `login.php`, `register.php` | Account forms in a focused, single-screen layout with no site navigation or footer |
 | `logout.php` | Ends the session and returns home |
 | `about.php`, `contact.php`, `privacy.php`, `terms.php` | Brand, contact and legal pages |
 | `404.php` | Friendly not-found page |
