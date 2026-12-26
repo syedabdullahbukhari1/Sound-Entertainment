@@ -93,7 +93,7 @@ include __DIR__ . '/includes/header.php';
                         <i class="bi bi-envelope" aria-hidden="true"></i>
                         <div>
                             <span>General enquiries</span>
-                            <a href="mailto:hello@sound.world">hello@sound.world</a>
+                            <a href="mailto:<?= e(setting('contact_email', 'hello@sound.world')) ?>"><?= e(setting('contact_email', 'hello@sound.world')) ?></a>
                             <small>Anything about SOUND, your account or the catalogue.</small>
                         </div>
                     </div>
@@ -113,6 +113,16 @@ include __DIR__ . '/includes/header.php';
                             <small>Interviews, features, screenings and collaborations.</small>
                         </div>
                     </div>
+                    <?php if (setting('contact_phone', '') !== ''): ?>
+                        <div class="contact-item">
+                            <i class="bi bi-telephone" aria-hidden="true"></i>
+                            <div>
+                                <span>Call the studio</span>
+                                <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', setting('contact_phone'))) ?>"><?= e(setting('contact_phone')) ?></a>
+                                <small>Monday to Friday, 09:00–17:00.</small>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                     <div class="contact-item">
                         <i class="bi bi-clock" aria-hidden="true"></i>
                         <div>

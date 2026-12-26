@@ -50,8 +50,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         if (!$errors) {
             try {
-                $stmt = db()->prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)');
-                $stmt->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+                $username = unique_username($name, $email);
+                $stmt = db()->prepare('INSERT INTO users (name, username, email, password_hash) VALUES (?, ?, ?, ?)');
+                $stmt->execute([$name, $username, $email, password_hash($password, PASSWORD_DEFAULT)]);
                 $userId = (int) db()->lastInsertId();
 
                 session_regenerate_id(true);

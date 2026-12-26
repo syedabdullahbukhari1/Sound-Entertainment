@@ -65,7 +65,7 @@ if ($value !== '') {
     $albums = $stmt->fetchAll();
 
     $stmt = $pdo->prepare(
-        song_select_sql() . ' WHERE s.' . $column . ' = ? ORDER BY s.is_trending DESC, s.trending_rank ASC, s.date_added DESC, s.id ASC'
+        song_select_sql() . ' WHERE s.' . $column . ' = ? AND s.status = \'published\' ORDER BY s.is_trending DESC, s.trending_rank ASC, s.date_added DESC, s.id ASC'
     );
     $stmt->execute([$bindValue]);
     $songs = $stmt->fetchAll();

@@ -27,7 +27,7 @@ $genres    = $pdo->query('SELECT DISTINCT genre FROM songs ORDER BY genre ASC')-
 $languages = $pdo->query('SELECT DISTINCT language FROM songs ORDER BY language ASC')->fetchAll(PDO::FETCH_COLUMN);
 $years     = $pdo->query('SELECT DISTINCT release_year FROM songs ORDER BY release_year DESC')->fetchAll(PDO::FETCH_COLUMN);
 
-$where = [];
+$where = ["s.status = 'published'"];
 $params = [];
 if ($genre !== '' && in_array($genre, $genres, true)) {
     $where[] = 's.genre = ?';
@@ -53,7 +53,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $songs = $stmt->fetchAll();
 
-$totalSongs = (int) $pdo->query('SELECT COUNT(*) FROM songs')->fetchColumn();
+$totalSongs = (int) $pdo->query("SELECT COUNT(*) FROM songs WHERE status = 'published'")->fetchColumn();
 $hasFilters = $genre !== '' || $language !== '' || $year !== '' || $sort !== 'newest';
 
 $pageTitle = 'Music — SOUND';

@@ -1,15 +1,27 @@
 </main>
 
+<?php
+$siteName = setting('site_name', 'SOUND');
+$siteLogo = setting('site_logo', '');
+?>
 <footer class="site-footer">
     <div class="container sound-container">
         <div class="footer-top">
             <div class="footer-brand">
-                <a class="brand brand--footer" href="<?= url('index.php') ?>" aria-label="SOUND — Home">
-                    <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    <span class="brand__word">SOUND</span>
+                <a class="brand brand--footer" href="<?= url('index.php') ?>" aria-label="<?= e($siteName) ?> — Home">
+                    <?php if ($siteLogo !== ''): ?>
+                        <img class="brand__logo brand__logo--footer" src="<?= e(img_url($siteLogo)) ?>" alt="<?= e($siteName) ?>" width="150" height="32">
+                    <?php else: ?>
+                        <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                        <span class="brand__word"><?= e($siteName) ?></span>
+                    <?php endif; ?>
                 </a>
-                <p class="footer-brand__copy">Music, film and the people who make both worth staying up for.</p>
-                <p class="footer-brand__note"><span class="live-dot" aria-hidden="true"></span> New releases every Friday</p>
+                <p class="footer-brand__copy"><?= e(setting('footer_text', 'Music, film and the people who make both worth staying up for.')) ?></p>
+                <div class="footer-social" aria-label="Follow SOUND">
+                    <?php if (setting('social_instagram', '') !== ''): ?><a href="<?= e(setting('social_instagram')) ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a><?php endif; ?>
+                    <?php if (setting('social_x', '') !== ''): ?><a href="<?= e(setting('social_x')) ?>" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="bi bi-twitter-x" aria-hidden="true"></i></a><?php endif; ?>
+                    <?php if (setting('social_youtube', '') !== ''): ?><a href="<?= e(setting('social_youtube')) ?>" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="bi bi-youtube" aria-hidden="true"></i></a><?php endif; ?>
+                </div>
             </div>
 
             <nav class="footer-col" aria-label="Explore">
@@ -37,8 +49,8 @@
         <div class="footer-mark" aria-hidden="true">SOUND</div>
 
         <div class="footer-bottom">
-            <p>&copy; <?= date('Y') ?> SOUND Entertainment. All rights reserved.</p>
-            <p class="footer-bottom__note">Independent music and film, curated in one place.</p>
+            <p>&copy; <?= date('Y') ?> <?= e($siteName) ?> Entertainment. All rights reserved.</p>
+            <p class="footer-bottom__note"><?= e(setting('footer_note', 'Independent music and film, curated in one place.')) ?></p>
             <a class="footer-top-link" href="#top">Back to top <i class="bi bi-arrow-up" aria-hidden="true"></i></a>
         </div>
     </div>

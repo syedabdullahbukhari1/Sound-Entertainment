@@ -7,8 +7,10 @@
  */
 declare(strict_types=1);
 
-$pageTitle       = $pageTitle ?? 'SOUND — Discover Music. Experience Movies.';
-$pageDescription = $pageDescription ?? 'Explore the latest songs, iconic artists and unforgettable music videos. Everything you love, all in one place.';
+$siteName        = setting('site_name', 'SOUND');
+$siteLogo        = setting('site_logo', '');
+$pageTitle       = $pageTitle ?? $siteName . ' — ' . setting('site_tagline', 'Discover Music. Experience Movies.');
+$pageDescription = $pageDescription ?? setting('homepage_description', 'Explore the latest songs, iconic artists and unforgettable music videos. Everything you love, all in one place.');
 $activePage      = $activePage ?? '';
 $headerSolid     = $headerSolid ?? false;
 $bodyClass       = $bodyClass ?? '';
@@ -51,9 +53,13 @@ $flashes = get_flashes();
 
 <header class="site-header<?= $headerSolid ? ' is-solid' : '' ?>" data-site-header>
     <div class="container sound-container site-header__inner">
-        <a class="brand" href="<?= url('index.php') ?>" aria-label="SOUND — Home">
-            <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <span class="brand__word">SOUND</span>
+        <a class="brand" href="<?= url('index.php') ?>" aria-label="<?= e($siteName) ?> — Home">
+            <?php if ($siteLogo !== ''): ?>
+                <img class="brand__logo" src="<?= e(img_url($siteLogo)) ?>" alt="<?= e($siteName) ?>" width="150" height="32">
+            <?php else: ?>
+                <span class="brand__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="brand__word"><?= e($siteName) ?></span>
+            <?php endif; ?>
         </a>
 
         <nav class="primary-nav" aria-label="Primary navigation">

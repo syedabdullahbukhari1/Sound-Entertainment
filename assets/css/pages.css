@@ -300,3 +300,53 @@
 .notfound__title { margin: 0 0 14px; font-family: var(--font-serif); font-weight: 400; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; letter-spacing: -.01em; }
 .notfound__copy { max-width: 500px; margin: 0 0 28px; color: var(--muted); font-size: 15px; line-height: 1.78; }
 .notfound__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* --------------------------------------------------------------------------
+   Listener ratings & reviews
+   -------------------------------------------------------------------------- */
+.page-section--feedback { padding-top: 0; }
+.content-feedback { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: clamp(32px, 5vw, 72px); padding-top: 48px; border-top: 1px solid var(--border); }
+.feedback-summary .subsection-title { margin-bottom: 22px; }
+.feedback-score { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+.feedback-score > strong { font-family: var(--font-serif); font-weight: 400; font-size: clamp(3rem, 5vw, 4rem); line-height: .9; letter-spacing: -.02em; }
+.feedback-score p { margin: 5px 0 0; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.feedback-stars { display: inline-flex; align-items: center; gap: 3px; color: var(--accent); font-size: 11px; }
+.feedback-stars--sm { gap: 1px; font-size: 8px; }
+.feedback-panel { padding: 18px; border: 1px solid var(--border); background: var(--card); }
+.feedback-panel .form-errors { margin-bottom: 16px; }
+.feedback-login { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.feedback-login__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.feedback-form { margin: 0; }
+.feedback-form--review { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+.feedback-rate { margin: 0; padding: 0; border: 0; }
+.feedback-rate legend { margin-bottom: 9px; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+.feedback-rate__options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.feedback-rate__option { cursor: pointer; }
+.feedback-rate__option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.feedback-rate__option span { display: inline-flex; align-items: center; gap: 5px; min-width: 43px; padding: 8px 9px; border: 1px solid var(--border); color: var(--muted); font-size: 11px; font-weight: 600; transition: border-color .2s, color .2s, background-color .2s; }
+.feedback-rate__option em { font-style: normal; font-size: 10px; }
+.feedback-rate__option:hover span { border-color: var(--accent); color: var(--text); }
+.feedback-rate__option input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.feedback-rate__option input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+.feedback-rated { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; color: var(--muted); font-size: 12px; }
+.feedback-reviews__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.feedback-reviews__head h3 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 1.6rem; line-height: 1; }
+.feedback-reviews__head span { color: var(--muted); font-size: 8.5px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+.feedback-review-list { display: flex; flex-direction: column; }
+.feedback-review { padding: 16px 0; border-bottom: 1px solid var(--border-soft); }
+.feedback-review:first-child { padding-top: 0; }
+.feedback-review header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.feedback-review__avatar { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 50%; background: var(--card); color: var(--accent); font-size: 11px; font-weight: 700; }
+.feedback-review header strong { display: block; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.feedback-review header small { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.feedback-review > p { margin: 0; color: #C4CAD1; font-size: 13px; line-height: 1.75; overflow-wrap: anywhere; }
+.feedback-empty { padding: 28px 20px; border: 1px dashed var(--border); text-align: center; }
+.feedback-empty i { display: block; margin-bottom: 8px; color: var(--muted); font-size: 20px; }
+.feedback-empty p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+@media (max-width: 991.98px) {
+    .content-feedback { grid-template-columns: 1fr; gap: 38px; }
+}
+@media (max-width: 575.98px) {
+    .feedback-panel { padding: 14px; }
+    .feedback-form .btn { width: 100%; }
+}

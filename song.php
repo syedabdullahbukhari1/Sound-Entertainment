@@ -11,7 +11,7 @@ $id = (int) ($_GET['id'] ?? 0);
 
 $song = null;
 if ($id > 0) {
-    $stmt = $pdo->prepare(song_select_sql() . ' WHERE s.id = ? LIMIT 1');
+    $stmt = $pdo->prepare(song_select_sql() . ' WHERE s.id = ? AND s.status = \'published\' LIMIT 1');
     $stmt->execute([$id]);
     $song = $stmt->fetch();
 }
@@ -22,12 +22,15 @@ if (!$song) {
 }
 
 $stmt = $pdo->prepare(
-    song_select_sql() . ' WHERE s.id <> ?
+    song_select_sql() . ' WHERE s.id <> ? AND s.status = \'published\'
      ORDER BY (s.genre = ?) DESC, (s.language = ?) DESC, s.is_trending DESC, s.date_added DESC, s.id ASC
      LIMIT 4'
 );
 $stmt->execute([(int) $song['id'], $song['genre'], $song['language']]);
 $moreSongs = $stmt->fetchAll();
+
+require_once __DIR__ . '/includes/content-feedback.php';
+$feedback = content_feedback($pdo, 'song', (int) $song['id'], 'song.php?id=' . (int) $song['id']);
 
 $artistUrl = url('artist.php?slug=' . rawurlencode($song['artist_slug']));
 $albumUrl = url('album.php?slug=' . rawurlencode($song['album_slug']));
@@ -83,6 +86,12 @@ include __DIR__ . '/includes/header.php';
                 </dl>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="page-section page-section--feedback">
+    <div class="container sound-container">
+        <?php render_content_feedback($feedback, 'track'); ?>
     </div>
 </section>
 

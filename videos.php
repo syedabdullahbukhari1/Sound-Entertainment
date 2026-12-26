@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/init.php';
 
 $pdo = db();
 $videos = $pdo->query(
-    video_select_sql() . ' ORDER BY v.date_added DESC, v.id DESC'
+    video_select_sql() . ' WHERE v.status = \'published\' ORDER BY v.date_added DESC, v.id DESC'
 )->fetchAll();
 
 $leadVideo = $videos ? array_shift($videos) : null;

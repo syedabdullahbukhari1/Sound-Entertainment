@@ -26,7 +26,7 @@ function asset(string $path): string
     return url('assets/' . $relative) . '?v=' . $version;
 }
 
-/** Resolve a database image filename to a public URL. */
+/** Resolve a database image filename or upload path to a public URL. */
 function img_url(?string $image): string
 {
     if (!$image) {
@@ -35,8 +35,66 @@ function img_url(?string $image): string
     if (preg_match('~^https?://~i', $image)) {
         return $image;
     }
+    if (str_starts_with(ltrim($image, '/'), 'uploads/')) {
+        return asset(ltrim($image, '/'));
+    }
 
     return asset('img/' . basename($image));
+}
+
+/**
+ * Website settings from MySQL, cached for the current request.
+ * Empty strings fall back to the supplied default so the site never loses
+ * essential labels.
+ *
+ * @return array<string,string>
+ */
+function settings_all(): array
+{
+    static $settings = null;
+    if ($settings === null) {
+        $settings = [];
+        try {
+            $rows = db()->query('SELECT setting_key, setting_value FROM website_settings')->fetchAll();
+            foreach ($rows as $row) {
+                $settings[(string) $row['setting_key']] = (string) ($row['setting_value'] ?? '');
+            }
+        } catch (Throwable $exception) {
+            error_log('[SOUND] Settings unavailable: ' . $exception->getMessage());
+        }
+    }
+
+    return $settings;
+}
+
+function setting(string $key, string $default = ''): string
+{
+    $value = settings_all()[$key] ?? '';
+
+    return $value !== '' ? $value : $default;
+}
+
+/** Generate a unique, URL-safe username for a new front-end account. */
+function unique_username(string $name, string $email): string
+{
+    $emailName = strstr($email, '@', true);
+    $base = strtolower(trim($name !== '' ? $name : ($emailName !== false && $emailName !== '' ? $emailName : $email)));
+    $base = preg_replace('/[^a-z0-9]+/', '-', $base) ?? '';
+    $base = trim($base, '-');
+    if (strlen($base) < 3) {
+        $base = 'listener';
+    }
+    $base = substr($base, 0, 50);
+    $candidate = $base;
+    $n = 2;
+    $stmt = db()->prepare('SELECT COUNT(*) FROM users WHERE username = ?');
+    while (true) {
+        $stmt->execute([$candidate]);
+        if ((int) $stmt->fetchColumn() === 0) {
+            return $candidate;
+        }
+        $candidate = substr($base, 0, 54) . '-' . $n++;
+    }
 }
 
 /** Format seconds as m:ss (or h:mm:ss for long films). */
@@ -158,7 +216,7 @@ function require_post(): void
 function song_select_sql(): string
 {
     return 'SELECT s.*, ar.name AS artist_name, ar.slug AS artist_slug, al.title AS album_title, '
-         . 'al.slug AS album_slug, al.cover AS cover, al.description AS album_description '
+         . 'al.slug AS album_slug, COALESCE(NULLIF(s.cover, \'\'), al.cover) AS cover, al.description AS album_description '
          . 'FROM songs s '
          . 'JOIN artists ar ON ar.id = s.artist_id '
          . 'JOIN albums al ON al.id = s.album_id ';

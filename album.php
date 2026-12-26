@@ -26,7 +26,7 @@ if (!$album) {
     render_not_found('We could not find that release.', 'The album or record you were looking for is not in the SOUND catalogue. Browse all albums to keep exploring.');
 }
 
-$stmt = $pdo->prepare(song_select_sql() . ' WHERE s.album_id = ? ORDER BY s.track_number ASC, s.id ASC');
+$stmt = $pdo->prepare(song_select_sql() . ' WHERE s.album_id = ? AND s.status = \'published\' ORDER BY s.track_number ASC, s.id ASC');
 $stmt->execute([(int) $album['id']]);
 $songs = $stmt->fetchAll();
 

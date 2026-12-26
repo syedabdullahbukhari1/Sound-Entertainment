@@ -35,14 +35,14 @@ if ($query !== '') {
     $albums = $stmt->fetchAll();
 
     $stmt = $pdo->prepare(
-        song_select_sql() . ' WHERE s.title LIKE ? OR s.genre LIKE ? OR s.language LIKE ? OR ar.name LIKE ? OR al.title LIKE ?
+        song_select_sql() . ' WHERE s.status = \'published\' AND (s.title LIKE ? OR s.genre LIKE ? OR s.language LIKE ? OR ar.name LIKE ? OR al.title LIKE ?)
          ORDER BY s.is_trending DESC, s.trending_rank ASC, s.date_added DESC, s.id ASC LIMIT 20'
     );
     $stmt->execute([$like, $like, $like, $like, $like]);
     $songs = $stmt->fetchAll();
 
     $stmt = $pdo->prepare(
-        video_select_sql() . ' WHERE v.title LIKE ? OR v.genre LIKE ? OR v.director LIKE ? OR ar.name LIKE ?
+        video_select_sql() . ' WHERE v.status = \'published\' AND (v.title LIKE ? OR v.genre LIKE ? OR v.director LIKE ? OR ar.name LIKE ?)
          ORDER BY v.date_added DESC, v.id DESC LIMIT 10'
     );
     $stmt->execute([$like, $like, $like, $like]);
@@ -50,7 +50,7 @@ if ($query !== '') {
 
     $totalResults = count($artists) + count($albums) + count($songs) + count($videos);
 } else {
-    $trending = $pdo->query(song_select_sql() . ' WHERE s.is_trending = 1 ORDER BY s.trending_rank ASC, s.id ASC LIMIT 4')->fetchAll();
+    $trending = $pdo->query(song_select_sql() . ' WHERE s.is_trending = 1 AND s.status = \'published\' ORDER BY s.trending_rank ASC, s.id ASC LIMIT 4')->fetchAll();
 }
 
 $popular = ['After Hours', 'Elena Voss', 'Static Bloom', 'Low Tide', 'Dream Pop'];

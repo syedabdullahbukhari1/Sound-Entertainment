@@ -26,7 +26,7 @@ $total = 0;
 try {
     /* Songs */
     $stmt = $pdo->prepare(
-        song_select_sql() . ' WHERE s.title LIKE ? OR ar.name LIKE ? OR al.title LIKE ? OR s.genre LIKE ?
+        song_select_sql() . ' WHERE s.status = \'published\' AND (s.title LIKE ? OR ar.name LIKE ? OR al.title LIKE ? OR s.genre LIKE ?)
          ORDER BY s.is_trending DESC, s.trending_rank ASC, s.date_added DESC LIMIT 5'
     );
     $stmt->execute([$like, $like, $like, $like]);
@@ -88,7 +88,7 @@ try {
 
     /* Videos */
     $stmt = $pdo->prepare(
-        video_select_sql() . ' WHERE v.title LIKE ? OR ar.name LIKE ? OR v.director LIKE ?
+        video_select_sql() . ' WHERE v.status = \'published\' AND (v.title LIKE ? OR ar.name LIKE ? OR v.director LIKE ?)
          ORDER BY v.date_added DESC LIMIT 3'
     );
     $stmt->execute([$like, $like, $like]);

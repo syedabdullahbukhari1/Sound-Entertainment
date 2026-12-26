@@ -32,12 +32,12 @@ $stmt->execute([(int) $artist['id']]);
 $albums = $stmt->fetchAll();
 
 $stmt = $pdo->prepare(
-    song_select_sql() . ' WHERE s.artist_id = ? ORDER BY s.is_trending DESC, s.trending_rank ASC, s.release_year DESC, s.track_number ASC, s.id ASC'
+    song_select_sql() . ' WHERE s.artist_id = ? AND s.status = \'published\' ORDER BY s.is_trending DESC, s.trending_rank ASC, s.release_year DESC, s.track_number ASC, s.id ASC'
 );
 $stmt->execute([(int) $artist['id']]);
 $songs = $stmt->fetchAll();
 
-$stmt = $pdo->prepare(video_select_sql() . ' WHERE v.artist_id = ? ORDER BY v.date_added DESC, v.id DESC');
+$stmt = $pdo->prepare(video_select_sql() . ' WHERE v.artist_id = ? AND v.status = \'published\' ORDER BY v.date_added DESC, v.id DESC');
 $stmt->execute([(int) $artist['id']]);
 $videos = $stmt->fetchAll();
 

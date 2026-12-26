@@ -11,7 +11,7 @@ $slug = trim((string) ($_GET['slug'] ?? ''));
 
 $video = null;
 if ($slug !== '') {
-    $stmt = $pdo->prepare(video_select_sql() . ' WHERE v.slug = ? LIMIT 1');
+    $stmt = $pdo->prepare(video_select_sql() . ' WHERE v.slug = ? AND v.status = \'published\' LIMIT 1');
     $stmt->execute([$slug]);
     $video = $stmt->fetch();
 }
@@ -21,9 +21,12 @@ if (!$video) {
     render_not_found('We could not find that film.', 'The video you were looking for is not in the SOUND catalogue. Browse all videos to keep watching.');
 }
 
-$stmt = $pdo->prepare(video_select_sql() . ' WHERE v.id <> ? ORDER BY v.date_added DESC, v.id DESC LIMIT 4');
+$stmt = $pdo->prepare(video_select_sql() . ' WHERE v.id <> ? AND v.status = \'published\' ORDER BY v.date_added DESC, v.id DESC LIMIT 4');
 $stmt->execute([(int) $video['id']]);
 $moreVideos = $stmt->fetchAll();
+
+require_once __DIR__ . '/includes/content-feedback.php';
+$feedback = content_feedback($pdo, 'video', (int) $video['id'], 'video.php?slug=' . rawurlencode((string) $video['slug']));
 
 $artistUrl = url('artist.php?slug=' . rawurlencode($video['artist_slug']));
 $videoUrl = url('video.php?slug=' . rawurlencode($video['slug']));
@@ -82,6 +85,12 @@ include __DIR__ . '/includes/header.php';
                 <div><dt>Added to SOUND</dt><dd><?= e(format_date($video['date_added'])) ?></dd></div>
             </dl>
         </div>
+    </div>
+</section>
+
+<section class="page-section page-section--feedback">
+    <div class="container sound-container">
+        <?php render_content_feedback($feedback, 'video'); ?>
     </div>
 </section>
 

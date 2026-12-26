@@ -8,15 +8,37 @@ require_once __DIR__ . '/includes/init.php';
 
 $pdo = db();
 
-/* Featured release for the hero (falls back to the newest album). */
-$featuredAlbum = $pdo->query(
-    'SELECT al.*, ar.name AS artist_name, ar.slug AS artist_slug
-     FROM albums al
-     JOIN artists ar ON ar.id = al.artist_id
-     WHERE al.featured = 1
-     ORDER BY al.release_year DESC, al.id ASC
-     LIMIT 1'
-)->fetch();
+/* Featured release for the hero. The admin-selected title track wins;
+   otherwise the featured/newest album supplies the first song. */
+$featuredSong = false;
+$featuredAlbum = false;
+$featuredSongId = (int) setting('homepage_featured_song_id', '0');
+
+if ($featuredSongId > 0) {
+    $stmt = $pdo->prepare(song_select_sql() . ' WHERE s.id = ? AND s.status = \'published\' LIMIT 1');
+    $stmt->execute([$featuredSongId]);
+    $featuredSong = $stmt->fetch();
+    if ($featuredSong) {
+        $stmt = $pdo->prepare(
+            'SELECT al.*, ar.name AS artist_name, ar.slug AS artist_slug
+             FROM albums al JOIN artists ar ON ar.id = al.artist_id
+             WHERE al.id = ? LIMIT 1'
+        );
+        $stmt->execute([(int) $featuredSong['album_id']]);
+        $featuredAlbum = $stmt->fetch();
+    }
+}
+
+if (!$featuredAlbum) {
+    $featuredAlbum = $pdo->query(
+        'SELECT al.*, ar.name AS artist_name, ar.slug AS artist_slug
+         FROM albums al
+         JOIN artists ar ON ar.id = al.artist_id
+         WHERE al.featured = 1
+         ORDER BY al.release_year DESC, al.id ASC
+         LIMIT 1'
+    )->fetch();
+}
 
 if (!$featuredAlbum) {
     $featuredAlbum = $pdo->query(
@@ -28,24 +50,45 @@ if (!$featuredAlbum) {
     )->fetch();
 }
 
-$featuredSong = false;
-if ($featuredAlbum) {
-    $stmt = $pdo->prepare(song_select_sql() . ' WHERE s.album_id = ? ORDER BY s.track_number ASC, s.id ASC LIMIT 1');
+if (!$featuredSong && $featuredAlbum) {
+    $stmt = $pdo->prepare(song_select_sql() . ' WHERE s.album_id = ? AND s.status = \'published\' ORDER BY s.track_number ASC, s.id ASC LIMIT 1');
     $stmt->execute([(int) $featuredAlbum['id']]);
     $featuredSong = $stmt->fetch();
 }
 
 $trending = $pdo->query(
-    song_select_sql() . ' WHERE s.is_trending = 1 ORDER BY s.trending_rank ASC, s.id ASC LIMIT 8'
+    song_select_sql() . ' WHERE s.is_trending = 1 AND s.status = \'published\' ORDER BY s.trending_rank ASC, s.id ASC LIMIT 8'
 )->fetchAll();
 
 $latest = $pdo->query(
-    song_select_sql() . ' ORDER BY s.date_added DESC, s.id DESC LIMIT 5'
+    song_select_sql() . ' WHERE s.status = \'published\' ORDER BY s.date_added DESC, s.id DESC LIMIT 5'
 )->fetchAll();
 
 $videos = $pdo->query(
-    video_select_sql() . ' ORDER BY v.date_added DESC, v.id DESC LIMIT 5'
+    video_select_sql() . ' WHERE v.status = \'published\' ORDER BY v.date_added DESC, v.id DESC LIMIT 5'
 )->fetchAll();
+
+/* Pull the admin-selected hero video to the front, even if it is older. */
+$featuredVideoId = (int) setting('homepage_featured_video_id', '0');
+if ($featuredVideoId > 0) {
+    $chosen = null;
+    foreach ($videos as $index => $video) {
+        if ((int) $video['id'] === $featuredVideoId) {
+            $chosen = $video;
+            array_splice($videos, $index, 1);
+            break;
+        }
+    }
+    if (!$chosen) {
+        $stmt = $pdo->prepare(video_select_sql() . ' WHERE v.id = ? AND v.status = \'published\' LIMIT 1');
+        $stmt->execute([$featuredVideoId]);
+        $chosen = $stmt->fetch() ?: null;
+    }
+    if ($chosen) {
+        array_unshift($videos, $chosen);
+        $videos = array_slice($videos, 0, 5);
+    }
+}
 
 $featuredArtists = $pdo->query(
     'SELECT * FROM artists WHERE featured = 1 ORDER BY sort_order ASC, id ASC LIMIT 6'
@@ -71,8 +114,8 @@ $categories = [
     ['num' => '05', 'name' => 'Release Years', 'meta' => $counts['years'] . ' years',       'href' => url('browse.php?type=years'),       'icon' => 'bi-calendar3'],
 ];
 
-$pageTitle = 'SOUND — Your world. Your sound.';
-$pageDescription = 'SOUND is a curated home for music and film. Explore new releases, trending songs, cinematic videos and the artists behind them.';
+$pageTitle = setting('site_name', 'SOUND') . ' — Your world. Your sound.';
+$pageDescription = setting('homepage_description', 'SOUND is a curated home for music and film. Explore new releases, trending songs, cinematic videos and the artists behind them.');
 $activePage = 'home';
 $headerSolid = false;
 $bodyClass = 'home';
@@ -102,10 +145,10 @@ include __DIR__ . '/includes/header.php';
                 <span class="hero__line hero__line--italic" data-hero-anim style="--d:.24s">YOUR SOUND.</span>
             </h1>
 
-            <p class="hero__tagline" data-hero-anim style="--d:.36s">Discover Music. Experience Movies.</p>
+            <p class="hero__tagline" data-hero-anim style="--d:.36s"><?= e(setting('site_tagline', 'Discover Music. Experience Movies.')) ?></p>
 
             <p class="hero__desc" data-hero-anim style="--d:.44s">
-                Explore the latest songs, iconic artists and unforgettable music videos. Everything you love, all in one place.
+                <?= e(setting('homepage_description', 'Explore the latest songs, iconic artists and unforgettable music videos. Everything you love, all in one place.')) ?>
             </p>
 
             <div class="hero__actions" data-hero-anim style="--d:.54s">

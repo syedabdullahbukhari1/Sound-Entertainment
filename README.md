@@ -1,6 +1,6 @@
 # SOUND — Premium Entertainment Website
 
-SOUND is a dark, cinematic entertainment platform for music and film. It is built with **HTML5, CSS3, JavaScript, Bootstrap 5, PHP 8 and MySQL**, and it was designed as a complete eProject: database-driven catalogue, working audio and video previews, live search, accounts and a contact inbox.
+SOUND is a dark, cinematic entertainment platform for music and film. It is built with **HTML5, CSS3, JavaScript, Bootstrap 5, PHP 8 and MySQL**, and it was designed as a complete eProject: database-driven catalogue, working audio and video previews, live search, accounts, listener ratings and reviews, a contact inbox, and a secure admin panel for the whole catalogue.
 
 The visual identity is intentionally monochrome and editorial: Instrument Serif headlines, Manrope interface text, generous spacing, square edges and carefully art-directed black-and-white imagery.
 
@@ -36,6 +36,22 @@ Then open `http://127.0.0.1:8000/`. The base path is detected automatically, so 
 
 You can also create a new account from the **Register** page. New passwords are stored with PHP's `password_hash()`.
 
+### Admin panel
+
+Open `http://localhost/Entertainment%20Website/admin/`.
+
+| Email | Username | Password |
+|---|---|---|
+| `admin@sound.test` | `admin` | `SoundAdmin2026!` |
+
+Change this password from **Admin Profile** after your first sign-in. The admin panel shares the same database and assets; no second install is needed.
+
+| Role | Access |
+|---|---|
+| `superadmin` | Everything, including users and website settings |
+| `editor` | Music, videos, artists, albums, categories, reviews, ratings, media and own profile |
+| `moderator` | Dashboard, users, reviews, ratings and own profile |
+
 ---
 
 ## 2. What is included
@@ -57,8 +73,8 @@ You can also create a new account from the **Register** page. New passwords are 
 | `videos.php` | Video catalogue with lead film and grid |
 | `artists.php` / `artist.php?slug=` | Roster and artist profiles (bio, releases, tracks, videos) |
 | `albums.php` / `album.php?slug=` | Album catalogue and album detail with tracklist |
-| `song.php?id=` | Track detail with play button, metadata and recommendations |
-| `video.php?slug=` | Film detail with a playable preview modal |
+| `song.php?id=` | Track detail with play button, metadata, ratings, reviews and recommendations |
+| `video.php?slug=` | Film detail with a playable preview modal, ratings and reviews |
 | `browse.php?type=genres\|languages\|years` | Browse by category with value filters |
 | `search.php?q=` | Grouped full search results |
 | `login.php`, `register.php` | Account forms in a focused, single-screen layout with no site navigation or footer |
@@ -66,6 +82,23 @@ You can also create a new account from the **Register** page. New passwords are 
 | `about.php`, `contact.php`, `privacy.php`, `terms.php` | Brand, contact and legal pages |
 | `404.php` | Friendly not-found page |
 | `api/search.php?q=` | JSON endpoint for the live search overlay |
+| `admin/` | Secure admin panel (login, dashboard and all management modules) |
+
+### Listener feedback
+- Song and video detail pages show the average rating, the number of ratings and approved reviews.
+- Signed-in listeners can rate once (1–5) and submit a review. New reviews stay **pending** until a moderator approves them in the admin panel.
+- Ratings are protected by a unique database key, so one account cannot rate the same release twice.
+
+### Admin panel
+- **Dashboard:** real counts for songs, videos, artists, albums, registered users and pending reviews, plus recent music, videos, registrations and reviews.
+- **Catalogue CRUD:** music, videos, artists, albums; search, filters, sorting, pagination and confirm-before-delete. Song forms filter albums by the selected artist.
+- **Categories:** genres, languages, release years, music categories and video categories. Renaming a genre or language also updates the public catalogue values; entries in use cannot be deleted.
+- **Users:** search, status filter, account view, activate/deactivate and delete. Deleting an account also removes its reviews and ratings.
+- **Moderation:** approve, reject or delete reviews; delete ratings.
+- **Media uploads:** every upload is logged with type, size, MIME type, uploader and path; uploads can be searched and copied.
+- **Website settings:** site name, tagline, logo, footer text, homepage description, featured song/video, contact details and social links. These values drive the public header, footer, homepage and contact page.
+- **Admin profile:** update name, username and email, or change the password.
+- **Responsive layout:** fixed desktop sidebar and topbar; off-canvas sidebar on tablet and mobile.
 
 ### Interactivity
 - **Search overlay:** opens from the header (or mobile menu), searches live with a short debounce, groups results and closes with `Esc`.
@@ -90,16 +123,24 @@ Entertainment Website/
 │   └── search.php            Live search JSON
 ├── config/
 │   └── config.php            DB credentials, base URL detection, PDO factory
+├── admin/
+│   ├── includes/             Bootstrap, auth/RBAC, helpers, uploads, layout
+│   ├── assets/               Admin CSS, JS, favicon
+│   ├── music/, videos/, artists/, albums/, categories/
+│   ├── users/, reviews/, ratings/, media/, settings/, profile/
+│   ├── login.php, logout.php, dashboard.php, index.php
 ├── includes/
 │   ├── init.php              Session, security headers, DB check
-│   ├── functions.php         Escaping, URLs, DB selects, reusable render helpers
+│   ├── functions.php         Escaping, URLs, settings, DB selects, render helpers
+│   ├── content-feedback.php  Rating and review handling for song/video pages
 │   ├── header.php            <head>, navbar, search overlay, mobile menu
 │   ├── footer.php            Footer, player dock, video modal, scripts
 │   ├── auth-header.php       Minimal shell for login/register (styles + flash, no nav)
 │   ├── auth-footer.php       Closes the minimal auth shell
 │   └── db-error.php          Friendly setup page when MySQL is offline
 ├── database/
-│   └── sound_db.sql          Schema + sample catalogue + demo account
+│   ├── sound_db.sql          Full schema + sample catalogue + admin account
+│   └── admin_panel_extension.sql  Standalone migration for an existing install
 ├── assets/
 │   ├── css/
 │   │   ├── base.css          Tokens, typography, buttons, header, footer
@@ -123,16 +164,23 @@ Entertainment Website/
 
 ## 4. Database design
 
-`sound_db` contains six InnoDB tables with foreign keys and indexes:
+`sound_db` uses InnoDB tables with foreign keys and indexes:
 
-| Table | Rows | Notes |
-|---|---|---|
-| `users` | 1 demo account | Name, unique email, password hash |
-| `artists` | 8 | Slug, role, origin, bio, image, featured flag |
-| `albums` | 8 | Artist FK, cover, year, genre, language, description |
-| `songs` | 13 | Album/artist FKs, duration, year, genre, language, trending rank, new flag, date added, audio file |
-| `videos` | 5 | Artist FK, thumbnail, MP4 preview, full duration, year, director, description |
-| `contacts` | 0 | Messages submitted through the contact form |
+| Table | Notes |
+|---|---|
+| `users` | Demo listener account; name, unique username/email, password hash, phone, address, status |
+| `artists` | Slug, role, origin, bio, image, featured flag, sort order |
+| `albums` | Artist FK, cover, year, genre, language, description, featured flag |
+| `songs` | Album/artist FKs, duration, year, genre, language, trending rank, new flag, date added, audio file, description, cover, category, status |
+| `videos` | Artist FK, optional album FK, thumbnail, MP4 preview, duration, year, director, description, category, status |
+| `contacts` | Messages submitted through the contact form |
+| `admins` | Separate admin accounts with role, status and last login |
+| `reviews` | One row per listener review; content type/id, body, pending/approved/rejected |
+| `ratings` | One 1–5 rating per user and release (unique key) |
+| `genres`, `languages`, `release_years` | Normalised lookup values used by the admin forms |
+| `categories` | Music and video categories |
+| `media_uploads` | Audit log of every image, audio and video upload |
+| `website_settings` | Key/value settings used by the public site |
 
 The **NEW** badge is driven by `songs.is_new`; the latest five rows are selected by `date_added`. Category counts are calculated from the database, not hard-coded.
 
@@ -148,13 +196,17 @@ To reset the catalogue, import `database/sound_db.sql` again.
 - Session cookies are `HttpOnly` and `SameSite=Lax`; the session ID is regenerated on login, registration and logout.
 - Responses send `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers.
 - Root `.htaccess` blocks downloads of `.sql`, `.md`, `.py` and similar files, and the `config/`, `includes/`, `database/` and `tools/` folders deny direct web access under Apache.
+- Admin users live in a separate `admins` table with `password_hash()` passwords, DB-refreshed status and role, a 2-hour idle timeout and login throttling after five failed attempts in ten minutes.
+- Admin pages check a role permission map before every action; forms use POST and CSRF tokens, and deletes ask for confirmation.
+- Uploads are validated by size, `finfo` MIME type and an extension allowlist, stored under random names, and the upload/media folders deny script execution with their own `.htaccess` files.
 - Product images, fonts, CSS and JS are all served locally. The site makes no third-party requests at runtime.
 - Motion respects `prefers-reduced-motion`.
 
 ### Customising
 - **Database credentials:** `config/config.php`
 - **Colours, fonts, spacing:** CSS variables at the top of `assets/css/base.css`
-- **Catalogue content:** edit rows in `artists`, `albums`, `songs` and `videos`; images live in `assets/img/` and audio/video previews in `assets/media/`.
+- **Catalogue content:** use the admin panel. Existing seed images live in `assets/img/`; admin uploads are stored in `assets/uploads/` (images), `assets/media/audio/` and `assets/media/video/`.
+- **Website labels and social links:** **Website Settings** in the admin panel.
 - **Apache folder name:** if you rename the project folder, update the `ErrorDocument` path in `.htaccess` to match. PHP links adapt automatically.
 
 ---
@@ -184,8 +236,9 @@ Image sources and font licences are listed in `CREDITS.md`.
 ## 7. Scope and known limits
 
 - SOUND is a **demonstration catalogue**: artists, albums, films and stories are fictional sample content, and previews are short excerpts. There is no full-length streaming, payment or subscription system.
-- There is no admin dashboard; catalogue changes are made in MySQL or by re-importing the SQL file. This matches the brief, which focused on the public entertainment site.
-- The contact form stores messages in the `contacts` table. It does not send email, because no mail service is configured.
+- The admin panel is part of this project. Use it for catalogue, moderation, users and settings; the SQL file remains a full reset option.
+- The contact form stores messages in the `contacts` table. It does not send email, because no mail service is configured; new messages can be read in MySQL.
+- Re-importing `database/sound_db.sql` resets the catalogue, admin account, reviews, ratings and settings to their seed values.
 - Playback of audio and video requires a browser with MP3, H.264/AAC and Ogg-free media support (all current browsers qualify).
 
 Built as an Aptech PHP & MySQL eProject. See `CREDITS.md` for third-party licences.
